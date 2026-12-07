@@ -1,0 +1,30 @@
+# Pipeline CI de tests automatisés MoovOPS
+name: MoovOPS CI
+
+# Déclenchement à chaque push ou pull request
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest # Environnement Linux
+
+    steps:
+      # Récupération du projet
+      - uses: actions/checkout@v4
+
+      # Installation de Node.js et mise en cache des dépendances
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+
+      # Installation des dépendances du projet
+      - name: Installation
+        run: npm ci
+        working-directory: ./node
+
+      # Lancement des tests automatisés Jest
+      - name: Tests Jest
+        run: npm test
+        working-directory: ./node 

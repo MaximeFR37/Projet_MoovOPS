@@ -1,0 +1,61 @@
+# Fichier : docker-compose.yml
+# Déploiement de MySQL et phpMyAdmin avec Docker Compose.
+services:
+  # Serveur de base de données MySQL
+  mysql-db:
+    image: mysql:8.0                 # Image officielle MySQL 8.0
+    container_name: dataops_mysql    # Nom du conteneur
+    restart: always                  # Redémarrage automatique
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD} # Mot de passe administrateur
+    ports:
+      - "3307:3306"                  # Port hôte : port MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql    # Stockage persistant des données
+
+  # Interface web d'administration de MySQL
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin     # Image officielle phpMyAdmin
+    container_name: dataops_pma      # Nom du conteneur
+    restart: always                  # Redémarrage automatique
+    environment:
+      PMA_HOST: mysql-db             # Serveur MySQL à contacter
+    ports:
+      - "8080:80"                    # Accès web : localhost:8080
+    depends_on:
+      - mysql-db                     # Démarrage après MySQL
+      
+  # Application Node.js
+  node-app:
+    build:
+      context: ./node                # Dossier contenant les fichiers de l'application Node.js
+      dockerfile: Dockerfile         # Fichier utilisé pour construire l'image Docker
+    container_name: dataops_node     # Nom du conteneur
+    restart: unless-stopped          # Ne redémarre pas automatiquement après l'arrêt du script
+    environment:
+      DB_HOST: mysql-db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - mysql-db                     # Démarrage après le lancement du conteneur MySQL
+
+  # Outil de visualisation des données
+  metabase:
+    image: metabase/metabase:latest  # Image officielle de Metabase
+    container_name: dataops_metabase # Nom du conteneur
+    restart: unless-stopped          # Redémarrage automatique sauf arrêt manuel
+    ports:
+      - "3000:3000"                  # Accès à Metabase : localhost:3000
+    volumes:
+      - metabase_data:/metabase-data # Conservation de la configuration et des tableaux de bord
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db # Emplacement de la base interne de Metabase
+    depends_on:
+      - mysql-db                     # Démarrage après le lancement de MySQL
+
+# Déclaration des volumes Docker
+volumes:
+  mysql_data:                        # Conservation des données MySQL
+  metabase_data:                     # Conservation des données internes de Metabase
+

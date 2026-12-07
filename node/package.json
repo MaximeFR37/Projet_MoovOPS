@@ -1,0 +1,18 @@
+
+{
+  "name": "moovops-pipeline",
+  "version": "1.0.0",
+  "description": "Pipeline DataOps de collecte des données vélos et météo",
+  "main": "pipeline.js",
+  "scripts": {
+    "start": "node pipeline.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "mysql2": "^3.14.0",
+    "node-cron": "^4.2.1"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0"
+  }
+}

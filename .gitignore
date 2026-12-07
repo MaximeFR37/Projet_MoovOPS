@@ -1,0 +1,7 @@
+# Identifiants et configuration privée
+.env
+
+# Dépendances Node.js
+node/node_modules/
+
+# Sauvegardes
